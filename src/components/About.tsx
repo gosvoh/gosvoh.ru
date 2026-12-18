@@ -1,3 +1,4 @@
+import { Languages, MapPin } from "lucide-react";
 import { PROFILE } from "@/data/site";
 
 export default function About() {
@@ -17,16 +18,27 @@ export default function About() {
           Проектирую API, разрабатываю интерфейсы и поддерживаю сервисы на
           Linux. Работаю самостоятельно и в командах до восьми человек
         </p>
-        <div className="text-[15px] leading-relaxed text-fg-muted">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-[15px] leading-relaxed text-fg-muted">
           {PROFILE.edu.map((e) => (
-            <div key={e.year}>
-              {e.year} · {e.degree} · {e.field}
+            <div className="col-span-2 grid grid-cols-subgrid" key={e.year}>
+              <dt>{e.year}</dt>
+              <dd>
+                <span className="block font-semibold text-fg">{e.degree}</span>
+                {e.field}
+              </dd>
             </div>
           ))}
-          <div>
-            {PROFILE.location} · Английский {PROFILE.english}
-          </div>
-        </div>
+        </dl>
+        <ul className="mt-5 grid gap-2 text-base">
+          <li className="flex items-center gap-2.5">
+            <MapPin size={18} className="text-accent" aria-hidden />
+            {PROFILE.location}
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Languages size={18} className="text-accent" aria-hidden />
+            Английский — {PROFILE.english}
+          </li>
+        </ul>
       </section>
     </div>
   );

@@ -37,9 +37,9 @@ export function profileMarkdown(full: boolean) {
     [
       "# " + PROFILE.name + " — " + PROFILE.title,
       "> " + PROFILE.summary,
-      PROFILE.location +
-        " · " +
-        PROFILE.edu.map((e) => e.field + " (" + e.year + ")").join(" · "),
+      PROFILE.edu.map((e) => e.field + " (" + e.year + ")").join(" · "),
+      PROFILE.location,
+      "Английский — " + PROFILE.english,
       STACK_HIGHLIGHTS.join(", "),
       "Преподаю курс «" + PROFILE.course + "»",
       "## Проекты",
