@@ -146,6 +146,7 @@
 .hero p {
   font-size: clamp(17px, 1.58vw, 23px);
   line-height: 1.4;
+  text-wrap: balance;
   margin: 4px 0;
 }
 .hero p:first-of-type {
@@ -154,6 +155,7 @@
 }
 .hero img {
   width: 18%;
+  flex-shrink: 0;
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: 50%;

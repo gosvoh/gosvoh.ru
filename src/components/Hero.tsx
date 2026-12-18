@@ -6,13 +6,8 @@ export default function Hero() {
     <div className="hero">
       <div>
         <h1>{PROFILE.name}</h1>
-        <p>
-          {PROFILE.title} в{" "}
-          <a href="https://itmo.ru/" target="_blank" rel="noreferrer">
-            Университете ИТМО
-          </a>
-        </p>
-        <p>Создаю учебные платформы, сайты и приложения для Windows</p>
+        <p>{PROFILE.title}</p>
+        <p>{PROFILE.summary}</p>
       </div>
       <img src={Gosvoh} alt={PROFILE.name} width="220" height="220" />
     </div>

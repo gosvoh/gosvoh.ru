@@ -71,11 +71,12 @@ export type EduItem = {
 export const PROFILE = {
   name: "Алексей Вохмин",
   title: "Fullstack-разработчик",
+  summary:
+    "Создаю веб-сервисы, образовательные платформы и\u00a0десктопные приложения\u00a0— от\u00a0проектирования интерфейсов до\u00a0развёртывания и\u00a0сопровождения",
   location: "Всеволожск / Санкт-Петербург",
   email: "vohmina2011@yandex.ru",
   site: "gosvoh.ru",
   english: "B2",
-  employer: "Университет ИТМО",
   course: "Основы программирования на Python и R",
   experienceYears: "4+",
   edu: [

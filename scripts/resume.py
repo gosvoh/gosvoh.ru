@@ -63,9 +63,8 @@ for x, name in [(304, "GitHub"), (387, "Telegram")]:
 text(385, 44, profile["location"], 10, "#FFFFFF")
 text(385, 65, "Английский " + profile["english"], 10, "#C3DCEB")
 
-text(left, 151, profile["employer"], 14, ink)
-text(310, 151, "Опыт в разработке  ·  " + profile["experienceYears"] + " года", 11, body)
-y = lines(left, 171, "Разрабатываю образовательные платформы, сайты и приложения для Windows. Проектирую API и интерфейсы, настраиваю сборку и развёртывание сервисов на Linux")
+text(left, 151, profile["experienceYears"] + " года в разработке", 14, ink)
+y = lines(left, 171, profile["summary"])
 y = heading(y + 15, "Опыт в проектах")
 for project in data["work"]:
     f = project.get("featured")
