@@ -12,18 +12,6 @@
       "stars": 3,
       "pushed": "2022-02-01",
       "releases": 5
-    },
-    {
-      "slug": "biocon",
-      "stars": 2,
-      "pushed": "2026-10-01",
-      "releases": 0
-    },
-    {
-      "slug": "biotech-faculty",
-      "stars": 0,
-      "pushed": "2026-11-16",
-      "releases": 0
     }
   ],
   "npm": {

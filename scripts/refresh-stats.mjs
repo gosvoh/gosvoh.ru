@@ -35,8 +35,6 @@ try {
     Promise.all([
       repo("editorjs-renderer", "editorjs-antd-renderer"),
       repo("get-exp", "GetExpForEverything"),
-      repo("biocon", "biocon"),
-      repo("biotech-faculty", "biotech"),
     ]),
     read(
       "https://api.npmjs.org/downloads/point/last-month/editorjs-antd-renderer",
