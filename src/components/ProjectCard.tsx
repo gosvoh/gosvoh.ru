@@ -1,15 +1,19 @@
+"use client";
+
+import ProjectLink from "./ProjectLink";
 import { cases } from "@/data/cases";
-import CopyButton from "./CopyButton";
-import { lazy, Suspense, useState } from "react";
-import { ArrowRight, ArrowUpRight, Images } from "lucide-react";
+import ProjectMedia from "./ProjectMedia";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { SiGithub } from "@icons-pack/react-simple-icons";
 import {
-  ARTICLE_TITLE,
+  ARTICLE,
+  citation,
+  PROFILE,
+  projectPath,
   getProjectScreenshots,
   type Project,
 } from "@/data/site";
 
-const ProjectGallery = lazy(() => import("./ProjectGallery"));
 type Props = { p: Project };
 
 export function Logo({ p }: Props) {
@@ -24,7 +28,8 @@ export function Logo({ p }: Props) {
 }
 
 function ProjectLinks({ p }: Props) {
-  const label = p.slug === "narupa" ? "Читать статью по DOI" : "Сайт";
+  const label =
+    p.schemaType === "ScholarlyArticle" ? "Читать статью по DOI" : "Сайт";
   return (
     <>
       {p.url && (
@@ -55,25 +60,47 @@ function ProjectLinks({ p }: Props) {
   );
 }
 
-function Publication({ p }: Props) {
+function articleDate(iso: string) {
+  return new Date(iso)
+    .toLocaleDateString("ru-RU", {
+      timeZone: "UTC",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    .replace(/\sг\.$/, " года");
+}
+
+export function Publication({
+  p,
+  standalone,
+}: Props & { standalone?: boolean }) {
   return (
     <article className="paper">
       <div>
         <div className="flex items-center gap-3 text-fg-muted">
           <Logo p={p} />
-          Соавтор статьи · Alexey Vokhmin
+          Соавтор статьи · {PROFILE.latinName}
         </div>
-        <h3>{p.title}</h3>
+        {standalone ? (
+          <h1>{p.title}</h1>
+        ) : (
+          <h3>
+            <a href={projectPath(p)}>
+              {p.title}{" "}
+              <ArrowUpRight className="inline text-accent" aria-hidden />
+            </a>
+          </h3>
+        )}
         <p>{p.description}</p>
         <p>{p.tasks}</p>
       </div>
       <div>
-        <cite lang="en">{ARTICLE_TITLE}</cite>
+        <cite lang="en">{ARTICLE.title}</cite>
+        <p className="text-[15px]">{citation}</p>
         <p className="text-[15px]">
-          Journal of Chemical Education, 2024, 101 (2), 633–639
-        </p>
-        <p className="text-[15px]">
-          Онлайн с 20 декабря 2023 года, в печати с 13 февраля 2024 года
+          Онлайн с {articleDate(ARTICLE.online)}, в печати с{" "}
+          {articleDate(ARTICLE.print)}
         </p>
         <div className="actions">
           <ProjectLinks p={p} />
@@ -83,72 +110,21 @@ function Publication({ p }: Props) {
   );
 }
 
-export function Details({ p }: Props) {
+export function Details({ p, standalone }: Props & { standalone?: boolean }) {
+  const Heading = standalone ? "h2" : "h4";
   const study = cases[p.slug];
-  const screenshots = getProjectScreenshots(p);
-  const { previews } = study;
-  const slides = previews
-    ? [
-        ...previews.map((i) => screenshots[i]),
-        ...screenshots.filter((_, i) => !previews.includes(i)),
-      ]
-    : screenshots;
-  const [gallery, setGallery] = useState<{
-    index: number;
-    root: HTMLDialogElement | null;
-  } | null>(null);
-  function showImage(button: HTMLButtonElement, index: number) {
-    setGallery({ index, root: button.closest("dialog") });
-  }
-  const label =
-    p.slug === "lms-vks"
-      ? "Отчёт тестов"
-      : slides.length > 3
-        ? `Все ${slides.length}`
-        : "Галерея";
   return (
     <>
       <p>{p.description}</p>
-      <div className="case-gallery">
-        {slides.length > 0 && (
-          <div className="thumbs">
-            {slides.slice(0, 3).map(({ src, alt }, index) => (
-              <button
-                key={src}
-                onClick={(e) => showImage(e.currentTarget, index)}
-              >
-                <img src={src} alt="" />
-                {alt}
-              </button>
-            ))}
-          </div>
-        )}
-        {p.example && (
-          <pre className="my-4 rounded-xl bg-black/30 p-4 text-sm whitespace-pre-wrap text-accent">
-            <code>{p.example}</code>
-          </pre>
-        )}
-        <div className="actions">
-          {slides.length > 0 && (
-            <button
-              className="action"
-              onClick={(e) => showImage(e.currentTarget, 0)}
-              aria-label={label + " — " + p.title}
-            >
-              <Images size={18} aria-hidden />
-              {label}
-            </button>
-          )}
-          <ProjectLinks p={p} />
-          <CopyButton value={location.href} />
-        </div>
-      </div>
+      <ProjectMedia p={p}>
+        <ProjectLinks p={p} />
+      </ProjectMedia>
       <section className="case">
-        <h4>{study.heading}</h4>
+        <Heading>{study.heading}</Heading>
         <p>{p.tasks}</p>
         {study.contributions.map(({ title, paragraphs }) => (
           <div key={title}>
-            <h4>{title}</h4>
+            <Heading>{title}</Heading>
             {paragraphs.map((text) => (
               <p key={text}>{text}</p>
             ))}
@@ -156,49 +132,44 @@ export function Details({ p }: Props) {
         ))}
       </section>
       <div className="tech">{p.stack?.join(" · ")}</div>
-      {gallery && (
-        <Suspense fallback={<span role="status">Загрузка галереи…</span>}>
-          <ProjectGallery
-            slides={slides}
-            index={gallery.index}
-            root={gallery.root}
-            onClose={() => setGallery(null)}
-          />
-        </Suspense>
-      )}
     </>
   );
 }
 
-export default function ProjectCard({ p }: Props) {
-  const href = "#project/" + p.slug;
+export default function ProjectCard({
+  p,
+  sequence,
+}: Props & { sequence?: string[] }) {
+  const href = projectPath(p);
   const feature = p.featured;
 
-  if (p.slug === "narupa") return <Publication p={p} />;
+  if (p.schemaType === "ScholarlyArticle") return <Publication p={p} />;
 
   if (!feature)
     return (
       <div className="catalog-row">
-        <a href={href} aria-haspopup="dialog">
+        <ProjectLink href={href} sequence={sequence}>
           <Logo p={p} />
           <span>{p.title}</span>
           <small>{p.year}</small>
           <ArrowUpRight size={21} aria-hidden />
-        </a>
+        </ProjectLink>
       </div>
     );
 
   const slides = getProjectScreenshots(p);
   return (
     <article className="featured">
-      <a
+      <ProjectLink
         className="tile"
         href={href}
-        aria-haspopup="dialog"
         aria-label={"Подробнее — " + p.title}
       >
         <span className="art" data-project={p.slug}>
-          <img src={slides[feature.cover].src} alt="" />
+          <img
+            src={slides[feature.cover].src}
+            alt={slides[feature.cover].alt}
+          />
         </span>
         <span className="name">
           <Logo p={p} />
@@ -208,7 +179,7 @@ export default function ProjectCard({ p }: Props) {
         <span className="subtitle">{feature.subtitle}</span>
         <span className="line">{feature.summary}</span>
         <span className="tech">{p.stack?.slice(0, 3).join(" · ")}</span>
-      </a>
+      </ProjectLink>
     </article>
   );
 }

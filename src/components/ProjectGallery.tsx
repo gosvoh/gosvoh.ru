@@ -8,7 +8,7 @@ import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/counter.css";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 
-export type GallerySlide = { src: string; alt: string };
+type GallerySlide = { src: string; alt: string };
 
 export default function ProjectGallery({
   slides,

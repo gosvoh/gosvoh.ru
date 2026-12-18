@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { ArrowDown } from "lucide-react";
 import Achievements from "./Achievements";
@@ -13,6 +15,7 @@ export default function Projects() {
   const visible = catalog.filter(
     (p) => filter === "Все" || p.category === filter,
   );
+  const sequence = filter === "Все" ? undefined : visible.map((p) => p.slug);
 
   return (
     <>
@@ -53,7 +56,7 @@ export default function Projects() {
           )}
         </div>
         {visible.map((p) => (
-          <ProjectCard key={p.slug} p={p} />
+          <ProjectCard key={p.slug} p={p} sequence={sequence} />
         ))}
       </section>
     </>

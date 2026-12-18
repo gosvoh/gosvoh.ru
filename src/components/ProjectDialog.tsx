@@ -1,29 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
-import { PROJECTS } from "@/data/site";
+import { projectPath, PROJECTS } from "@/data/site";
 import { Logo, Details } from "./ProjectCard";
 
-const ordered = [
+const all = [
   ...PROJECTS.filter((p) => p.featured),
   ...PROJECTS.filter((p) => !p.featured),
 ];
-function selected() {
-  return ordered.findIndex((p) => location.hash === "#project/" + p.slug);
-}
 
 export default function ProjectDialog() {
-  const [index, setIndex] = useState(selected);
+  const pathname = usePathname();
+  const sequence: string[] | undefined =
+    typeof window !== "undefined" ? history.state?.sequence : undefined;
+  const ordered = sequence
+    ? PROJECTS.filter((p) => sequence.includes(p.slug))
+    : all;
+  const index = ordered.findIndex((p) => projectPath(p) === pathname);
   const dialog = useRef<HTMLDialogElement>(null);
-  const fromPage = useRef(false);
+
   useEffect(() => {
-    function sync(event: HashChangeEvent) {
-      fromPage.current =
-        selected() !== -1 &&
-        !new URL(event.oldURL).hash.startsWith("#project/");
-      setIndex(selected());
+    function upgradeHash() {
+      const match = all.find((p) => location.hash === "#project/" + p.slug);
+      if (match) history.replaceState(null, "", projectPath(match));
     }
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    // Wait until the App Router has installed its History API listeners.
+    const frame = requestAnimationFrame(upgradeHash);
+    window.addEventListener("hashchange", upgradeHash);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", upgradeHash);
+    };
   }, []);
   useEffect(() => {
     const el = dialog.current;
@@ -35,19 +44,27 @@ export default function ProjectDialog() {
     if (!el.open) el.showModal();
     el.scrollTop = 0;
     el.querySelector("h3")?.focus({ preventScroll: true });
-  }, [index]);
+  }, [index, pathname]);
   function close() {
-    if (fromPage.current) {
+    if (history.state?.projectDialog) {
       history.back();
       return;
     }
-    history.replaceState(null, "", location.pathname + location.search);
-    setIndex(-1);
+    history.replaceState(null, "", "/");
   }
   function move(step: number) {
-    const next = (index + ordered.length + step) % ordered.length;
-    history.replaceState(null, "", "#project/" + ordered[next].slug);
-    setIndex(next);
+    if (ordered.length < 2) return;
+    // The URL changes synchronously, even when two key presses precede a render.
+    const current = ordered.findIndex(
+      (p) => projectPath(p) === location.pathname,
+    );
+    if (current < 0) return;
+    const next = (current + ordered.length + step) % ordered.length;
+    history.replaceState(
+      { projectDialog: history.state?.projectDialog, sequence },
+      "",
+      projectPath(ordered[next]),
+    );
   }
   const p = ordered[index];
   return (
@@ -85,12 +102,16 @@ export default function ProjectDialog() {
           <div className="dialog-controls">
             <Logo p={p} />
             <span>{p.year}</span>
-            <button aria-label="Предыдущий проект" onClick={() => move(-1)}>
-              <ArrowLeft />
-            </button>
-            <button aria-label="Следующий проект" onClick={() => move(1)}>
-              <ArrowRight />
-            </button>
+            {ordered.length > 1 && (
+              <>
+                <button aria-label="Предыдущий проект" onClick={() => move(-1)}>
+                  <ArrowLeft />
+                </button>
+                <button aria-label="Следующий проект" onClick={() => move(1)}>
+                  <ArrowRight />
+                </button>
+              </>
+            )}
             <button aria-label="Закрыть проект" onClick={close}>
               <X />
             </button>

@@ -1,17 +1,17 @@
-import ProjectDialog from "./components/ProjectDialog";
-import { BackToTop } from "./components/PageTools";
-import Engineering from "./components/Engineering";
-import TopBar from "@/components/TopBar";
+import ProjectDialog from "@/components/ProjectDialog";
+import Engineering from "@/components/Engineering";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
-import SiteFooter from "@/components/SiteFooter";
+import { pageMetadata, StructuredData } from "@/lib/seo";
 
-export default function App() {
+export const metadata = pageMetadata();
+
+export default function Home() {
   return (
     <>
-      <TopBar />
+      <StructuredData />
       <main>
         <Hero />
         <Projects />
@@ -19,8 +19,6 @@ export default function App() {
         <About />
         <Contact />
       </main>
-      <SiteFooter />
-      <BackToTop />
       <ProjectDialog />
     </>
   );

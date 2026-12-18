@@ -1,4 +1,3 @@
-import Gosvoh from "@/assets/gosvoh.webp";
 import { PROFILE } from "@/data/site";
 
 export default function Hero() {
@@ -9,7 +8,13 @@ export default function Hero() {
         <p>{PROFILE.title}</p>
         <p>{PROFILE.summary}</p>
       </div>
-      <img src={Gosvoh} alt={PROFILE.name} width="220" height="220" />
+      <img
+        src="/assets/gosvoh.webp"
+        fetchPriority="high"
+        alt={PROFILE.name}
+        width="220"
+        height="220"
+      />
     </div>
   );
 }

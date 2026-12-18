@@ -1,4 +1,5 @@
 import { Glob } from "bun";
+import { existsSync } from "node:fs";
 import { rm, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 
@@ -6,6 +7,10 @@ export async function convertScreenshots(
   root: string,
   deleteOriginals = false,
 ) {
+  if (!existsSync(root)) {
+    console.log(`Поместите исходные PNG и JPEG в ${root}`);
+    return 0;
+  }
   const sources = new Map<string, string>();
   for await (const name of new Glob("**/*").scan(root)) {
     const ext = extname(name);

@@ -1,9 +1,22 @@
-import { useEffect, useState } from "react";
+"use client";
+
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ArrowUp, Sun, Moon } from "lucide-react";
 
+function subscribeTheme(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+}
+
 export function ThemeSwitch() {
-  const [light, setLight] = useState(
+  const light = useSyncExternalStore(
+    subscribeTheme,
     () => document.documentElement.dataset.theme === "light",
+    () => false,
   );
   useEffect(() => {
     const system = matchMedia("(prefers-color-scheme: light)");
@@ -16,7 +29,6 @@ export function ThemeSwitch() {
       document.documentElement.dataset.theme = system.matches
         ? "light"
         : "dark";
-      setLight(system.matches);
     }
     system.addEventListener("change", follow);
     return () => system.removeEventListener("change", follow);
@@ -29,7 +41,6 @@ export function ThemeSwitch() {
     } catch {
       /* Keep the chosen theme for this page */
     }
-    setLight(!light);
   }
   const Icon = light ? Moon : Sun;
   return (

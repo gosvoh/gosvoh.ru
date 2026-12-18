@@ -68,7 +68,7 @@ y = lines(left, 171, profile["summary"])
 y = heading(y + 15, "Опыт в проектах")
 for project in data["work"]:
     f = project.get("featured")
-    text(left, y, f["title"] if f else project["title"], 11, blue, site + "#project/" + project["slug"])
+    text(left, y, f["title"] if f else project["title"], 11, blue, site + "projects/" + project["slug"] + "/")
     text(310, y, "  ·  ".join(project["stack"][:3]), 9, body)
     y = lines(left, y + 15, f["summary"] if f else project["tasks"]) + 14
 
@@ -79,8 +79,9 @@ library = data["library"]
 text(left, y, library["title"], 11, blue, library["github"])
 y = lines(left, y + 15, library["tasks"])
 y = heading(y + 14, "Научная публикация и преподавание")
-text(left, y, "Соавтор статьи в Journal of Chemical Education, 2024", 11, blue, data["article"]["url"])
-y = lines(left, y + 15, data["title"], 9.5, 13)
+article = data["article"]
+text(left, y, f"Соавтор статьи в {article['journal']}, {article['print'][:4]}", 11, blue, article["url"])
+y = lines(left, y + 15, article["title"], 9.5, 13)
 y = lines(left, y + 5, "Веду авторский курс «" + profile["course"] + "»")
 y = heading(y + 14, "Образование")
 for item in profile["edu"]:

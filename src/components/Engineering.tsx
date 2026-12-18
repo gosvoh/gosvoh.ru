@@ -1,3 +1,6 @@
+"use client";
+
+import ProjectLink from "./ProjectLink";
 import { useRef, useState } from "react";
 import {
   Activity,
@@ -10,7 +13,7 @@ import {
   Server,
   Star,
 } from "lucide-react";
-import { PROJECTS, PUBLICATION } from "@/data/site";
+import { projectPath, PROJECTS, PUBLICATION } from "@/data/site";
 import stats from "@/data/stats.json";
 
 const stages = [
@@ -140,6 +143,7 @@ function TechnologyMap() {
     }
   }
   const matches = projects.filter((p) => p.stack?.includes(selection));
+  const sequence = matches.filter((p) => p !== PUBLICATION).map((p) => p.slug);
   return (
     <section id="technologies">
       <h2>Технологии в проектах</h2>
@@ -168,13 +172,10 @@ function TechnologyMap() {
             {selection} <small>Работ · {matches.length}</small>
           </h3>
           {matches.map((p) => (
-            <a
-              href={p === PUBLICATION ? "#publication" : "#project/" + p.slug}
-              key={p.slug}
-            >
+            <ProjectLink href={projectPath(p)} sequence={sequence} key={p.slug}>
               {p.title}
               <ArrowUpRight aria-hidden size={17} />
-            </a>
+            </ProjectLink>
           ))}
         </div>
       </div>
