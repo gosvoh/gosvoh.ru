@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { projectPath, PROJECTS } from "@/data/site";
 import { Logo, Details } from "./ProjectCard";
@@ -34,7 +34,7 @@ export default function ProjectDialog() {
       window.removeEventListener("hashchange", upgradeHash);
     };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = dialog.current;
     if (!el) return;
     if (index < 0) {
@@ -98,7 +98,7 @@ export default function ProjectDialog() {
       }}
     >
       {p && (
-        <div className="dialog-content" key={p.slug}>
+        <div className="dialog-content">
           <div className="dialog-controls">
             <Logo p={p} />
             <span>{p.year}</span>
@@ -119,7 +119,7 @@ export default function ProjectDialog() {
           <h3 id="project-title" tabIndex={-1}>
             {p.title}
           </h3>
-          <Details p={p} />
+          <Details key={p.slug} p={p} />
         </div>
       )}
     </dialog>

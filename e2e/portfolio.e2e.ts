@@ -38,6 +38,7 @@ test("стрелки сохраняют категорию, история во�
   await expect(dialog).toHaveAccessibleName("Сведения — Desktop");
   await page.keyboard.press("ArrowLeft");
   await expect(dialog).toHaveAccessibleName("LMS VKS");
+  await expect(dialog.locator("#project-title")).toBeFocused();
   await page.goBack();
   await expect(dialog).toBeHidden();
   await expect(filter).toHaveAttribute("aria-pressed", "true");
