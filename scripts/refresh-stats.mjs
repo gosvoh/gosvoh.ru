@@ -1,15 +1,8 @@
-import { writeFile } from "node:fs/promises";
+import { writeFile, rename, rm } from "node:fs/promises";
+import { validateStats } from "./stats.ts";
 
 // Only public endpoints. Keep the last complete snapshot when a service is unavailable.
-async function read(url) {
-  const r = await fetch(url, {
-    signal: AbortSignal.timeout(10000),
-    headers: { "User-Agent": "gosvoh-portfolio" },
-  });
-  if (!r.ok) throw Error(r.status + " " + url);
-  return r.json();
-}
-async function repo(slug, name) {
+async function repo(slug, name, read) {
   const base = "https://api.github.com/repos/gosvoh/" + name;
   const [info, releases] = await Promise.all([
     read(base),
@@ -18,8 +11,7 @@ async function repo(slug, name) {
   if (
     info.private !== false ||
     info.name.toLowerCase() !== name.toLowerCase() ||
-    !Number.isInteger(info.stargazers_count) ||
-    !info.pushed_at ||
+    typeof info.pushed_at !== "string" ||
     !Array.isArray(releases)
   )
     throw Error("Нет публичных данных для " + name);
@@ -30,24 +22,26 @@ async function repo(slug, name) {
     releases: releases.length,
   };
 }
-try {
+export async function refreshStats(file, request) {
+  async function read(url) {
+    const r = await request(url, {
+      signal: AbortSignal.timeout(10000),
+      headers: { "User-Agent": "gosvoh-portfolio" },
+    });
+    if (!r.ok) throw Error(r.status + " " + url);
+    return r.json();
+  }
+
   const [repos, downloads, pkg] = await Promise.all([
     Promise.all([
-      repo("editorjs-renderer", "editorjs-antd-renderer"),
-      repo("get-exp", "GetExpForEverything"),
+      repo("editorjs-renderer", "editorjs-antd-renderer", read),
+      repo("get-exp", "GetExpForEverything", read),
     ]),
     read(
       "https://api.npmjs.org/downloads/point/last-month/editorjs-antd-renderer",
     ),
     read("https://registry.npmjs.org/editorjs-antd-renderer/latest"),
   ]);
-  if (
-    !Number.isInteger(downloads.downloads) ||
-    !downloads.start ||
-    !downloads.end ||
-    !pkg.version
-  )
-    throw Error("Некорректный ответ npm");
   const snapshot = {
     asOf: new Date().toISOString().slice(0, 10),
     repos,
@@ -58,12 +52,24 @@ try {
       end: downloads.end,
     },
   };
-  await writeFile(
-    new URL("../src/data/stats.json", import.meta.url),
-    JSON.stringify(snapshot, null, 2) + "\n",
-  );
-  console.log("Данные GitHub и npm обновлены");
-} catch (error) {
-  console.warn("Оставлен прежний снимок статистики:", error.message);
-  process.exitCode = 1;
+  validateStats(snapshot);
+  const temp = new URL("stats.json." + process.pid + ".tmp", file);
+  try {
+    await writeFile(temp, JSON.stringify(snapshot, null, 2) + "\n");
+    await rename(temp, file);
+  } finally {
+    await rm(temp, { force: true });
+  }
+}
+if (import.meta.main) {
+  try {
+    await refreshStats(
+      new URL("../src/data/stats.json", import.meta.url),
+      fetch,
+    );
+    console.log("Данные GitHub и npm обновлены");
+  } catch (error) {
+    console.warn("Оставлен прежний снимок статистики:", error.message);
+    process.exitCode = 1;
+  }
 }
