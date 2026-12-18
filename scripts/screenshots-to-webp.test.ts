@@ -45,3 +45,7 @@ test("повреждённый файл сохраняется даже при �
   expect(await Bun.file(input).text()).toBe("bad image");
   expect(await Bun.file(join(root, "01.webp")).exists()).toBe(false);
 });
+
+test("первый запуск без каталога исходников", async () => {
+  expect(await convertScreenshots(join(root, "нет-исходников"))).toBe(0);
+});
