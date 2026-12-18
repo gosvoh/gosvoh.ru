@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && bun scripts/check-export.ts",
+    "npm:build": "next build",
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "preview": "python scripts/preview.py",
     "stats": "bun scripts/refresh-stats.mjs",
