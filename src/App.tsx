@@ -1,27 +1,27 @@
-import SiteBackdrop from "@/components/SiteBackdrop";
+import ProjectDialog from "./components/ProjectDialog";
+import { BackToTop } from "./components/PageTools";
+import Engineering from "./components/Engineering";
 import TopBar from "@/components/TopBar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
-import Achievements from "@/components/Achievements";
 import Projects from "@/components/Projects";
 import Contact from "@/components/Contact";
 import SiteFooter from "@/components/SiteFooter";
 
-function App() {
+export default function App() {
   return (
-    <div className="relative isolate min-h-full overflow-clip bg-bg-base font-sans text-fg">
-      <SiteBackdrop />
-      <div className="relative z-2 mx-auto max-w-7xl p-[clamp(20px,4vw,56px)]">
-        <TopBar />
+    <>
+      <TopBar />
+      <main>
         <Hero />
-        <About />
-        <Achievements />
         <Projects />
+        <Engineering />
+        <About />
         <Contact />
-        <SiteFooter />
-      </div>
-    </div>
+      </main>
+      <SiteFooter />
+      <BackToTop />
+      <ProjectDialog />
+    </>
   );
 }
-
-export default App;

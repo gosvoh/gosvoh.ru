@@ -1,37 +1,61 @@
-import SectionHead from "@/components/SectionHead";
-import Marquee from "@/components/Marquee";
-import ProjectCard from "@/components/ProjectCard";
-import { PROJECTS, STACK_HIGHLIGHTS } from "@/data/site";
+import { useState } from "react";
+import { ArrowDown } from "lucide-react";
+import Achievements from "./Achievements";
+import ProjectCard from "./ProjectCard";
+import { PROJECTS, PUBLICATION } from "@/data/site";
+
+const featured = PROJECTS.filter((p) => p.featured);
+const catalog = PROJECTS.filter((p) => !p.featured);
+const filters = ["Все", ...new Set(catalog.map((p) => p.category))];
 
 export default function Projects() {
-  const featured = PROJECTS.filter((p) => p.featured);
-  const rest = PROJECTS.filter((p) => !p.featured);
+  const [filter, setFilter] = useState("Все");
+  const visible = catalog.filter(
+    (p) => filter === "Все" || p.category === filter,
+  );
 
   return (
-    <section id="work" className="my-[clamp(56px,9vw,120px)] scroll-mt-[clamp(20px,4vw,56px)]">
-      <SectionHead
-        eyebrow="03 / Работы"
-        title="Избранные проекты"
-        meta={`${PROJECTS.length} проектов · 2022—2026`}
-      />
-
-      <Marquee items={STACK_HIGHLIGHTS} />
-
-      {featured.length > 0 && (
-        <div className="grid gap-[clamp(14px,2vw,22px)] sm:grid-cols-2 [&>article:last-child:nth-child(odd)]:sm:col-span-2">
+    <>
+      <section id="work">
+        <div className="section-head">
+          <h2>Избранные проекты</h2>
+          <a className="action" href="#catalog">
+            Другие проекты <ArrowDown size={20} aria-hidden />
+          </a>
+        </div>
+        <div className="covers">
           {featured.map((p) => (
-            <ProjectCard key={p.title} p={p} featured />
+            <ProjectCard key={p.slug} p={p} />
           ))}
         </div>
-      )}
-
-      {rest.length > 0 && (
-        <div className="mt-[clamp(14px,2vw,22px)] grid gap-[clamp(14px,2vw,22px)] sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((p) => (
-            <ProjectCard key={p.title} p={p} />
-          ))}
+      </section>
+      <Achievements />
+      <section id="publication">
+        <h2>Научная публикация</h2>
+        <ProjectCard p={PUBLICATION} />
+      </section>
+      <section id="catalog">
+        <h2>
+          Другие проекты <sup aria-live="polite">{visible.length}</sup>
+        </h2>
+        <div className="filters" role="group" aria-label="Категории проектов">
+          {filters.map(
+            (category) =>
+              category && (
+                <button
+                  key={category}
+                  aria-pressed={filter === category}
+                  onClick={() => setFilter(category)}
+                >
+                  {category}
+                </button>
+              ),
+          )}
         </div>
-      )}
-    </section>
+        {visible.map((p) => (
+          <ProjectCard key={p.slug} p={p} />
+        ))}
+      </section>
+    </>
   );
 }

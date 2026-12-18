@@ -1,4 +1,6 @@
 import Lightbox from "yet-another-react-lightbox";
+import Captions from "yet-another-react-lightbox/plugins/captions";
+import "yet-another-react-lightbox/plugins/captions.css";
 import Counter from "yet-another-react-lightbox/plugins/counter";
 import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
@@ -10,19 +12,38 @@ export type GallerySlide = { src: string; alt: string };
 
 export default function ProjectGallery({
   slides,
-  open,
+  index,
+  root,
   onClose,
 }: {
   slides: GallerySlide[];
-  open: boolean;
+  index: number;
+  root: Element | null;
   onClose: () => void;
 }) {
   return (
     <Lightbox
-      open={open}
+      open
+      index={index}
+      portal={{ root }}
+      labels={{
+        "Show captions": "Показать подписи",
+        "Hide captions": "Скрыть подписи",
+        Close: "Закрыть",
+        Previous: "Предыдущий скриншот",
+        Next: "Следующий скриншот",
+        "Zoom in": "Увеличить",
+        "Zoom out": "Уменьшить",
+        Thumbnails: "Миниатюры",
+        "Photo gallery": "Галерея скриншотов",
+        Lightbox: "Просмотр скриншотов",
+        Slide: "Скриншот",
+        Carousel: "Галерея",
+        "{index} of {total}": "{index} из {total}",
+      }}
       close={onClose}
-      slides={slides}
-      plugins={[Thumbnails, Zoom, Counter]}
+      slides={slides.map((slide) => ({ ...slide, description: slide.alt }))}
+      plugins={[Thumbnails, Zoom, Counter, Captions]}
       carousel={{ finite: slides.length <= 1 }}
       styles={{
         root: {
